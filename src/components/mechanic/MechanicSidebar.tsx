@@ -22,7 +22,9 @@ import {
   ShieldAlert,
   BadgeCheck,
   Layers,
-  BookOpen
+  BookOpen,
+  Cpu,
+  Package
 } from 'lucide-react';
 import { AIPartIdentifierModal } from './AIPartIdentifierModal';
 import { InstantPartRequestModal } from './InstantPartRequestModal';
@@ -34,8 +36,11 @@ import { EmergencyBreakdownModal } from './EmergencyBreakdownModal';
 import { WarrantyClaimModal } from './WarrantyClaimModal';
 import { WorkshopBayTrackerModal } from './WorkshopBayTrackerModal';
 import { GarageKhataLedgerModal } from './GarageKhataLedgerModal';
+import { OBDDiagnosticsModal } from './OBDDiagnosticsModal';
+import { WorkshopInventoryModal } from './WorkshopInventoryModal';
 import { VehicleRCDetails } from '../../utils/rcLookup';
 import { PartVerificationResult } from '../../utils/authenticityScanner';
+import { OBDFaultCode } from '../../utils/obdDiagnostics';
 
 interface MechanicSidebarProps {
   isOpenMobile: boolean;
@@ -59,6 +64,8 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
   const [isWarrantyModalOpen, setIsWarrantyModalOpen] = useState(false);
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
   const [isKhataModalOpen, setIsKhataModalOpen] = useState(false);
+  const [isOBDModalOpen, setIsOBDModalOpen] = useState(false);
+  const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
 
   const handlePlateSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -78,6 +85,17 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
       model: res.compatibleModel || 'Ace',
       part: res.partName,
       partNumber: res.partNumber,
+    });
+    navigate(`/find-part?${params.toString()}`);
+    onCloseMobile();
+  };
+
+  const handleOBDPartSearch = (fault: OBDFaultCode) => {
+    const params = new URLSearchParams({
+      make: fault.compatibleMake,
+      model: fault.compatibleModel,
+      part: fault.recommendedPart,
+      partNumber: fault.partNumber,
     });
     navigate(`/find-part?${params.toString()}`);
     onCloseMobile();
@@ -367,6 +385,38 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
                 Khata
               </span>
             </button>
+
+            <button
+              onClick={() => {
+                setIsOBDModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <Cpu className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform" />
+                <span>OBD-II Code Decoder</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 font-bold uppercase">
+                ECU
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setIsInventoryModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-teal-300 hover:text-white bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <Package className="w-3.5 h-3.5 text-teal-400 group-hover:scale-110 transition-transform" />
+                <span>Shelf Stock Monitor</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-teal-500/20 text-teal-300 font-bold uppercase">
+                Stock
+              </span>
+            </button>
           </div>
         </div>
 
@@ -450,6 +500,19 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
       <GarageKhataLedgerModal
         isOpen={isKhataModalOpen}
         onClose={() => setIsKhataModalOpen(false)}
+      />
+
+      {/* OBD-II & BS6 Trouble Code Decoder Modal */}
+      <OBDDiagnosticsModal
+        isOpen={isOBDModalOpen}
+        onClose={() => setIsOBDModalOpen(false)}
+        onSearchPart={handleOBDPartSearch}
+      />
+
+      {/* Workshop Shelf Inventory & Reorder Monitor Modal */}
+      <WorkshopInventoryModal
+        isOpen={isInventoryModalOpen}
+        onClose={() => setIsInventoryModalOpen(false)}
       />
     </>
   );

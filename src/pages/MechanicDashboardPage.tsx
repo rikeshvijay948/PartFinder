@@ -26,7 +26,9 @@ import {
   ShieldAlert,
   BadgeCheck,
   Layers,
-  BookOpen
+  BookOpen,
+  Cpu,
+  Package
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { AIPartIdentifierModal } from '../components/mechanic/AIPartIdentifierModal';
@@ -39,8 +41,11 @@ import { EmergencyBreakdownModal } from '../components/mechanic/EmergencyBreakdo
 import { WarrantyClaimModal } from '../components/mechanic/WarrantyClaimModal';
 import { WorkshopBayTrackerModal } from '../components/mechanic/WorkshopBayTrackerModal';
 import { GarageKhataLedgerModal } from '../components/mechanic/GarageKhataLedgerModal';
+import { OBDDiagnosticsModal } from '../components/mechanic/OBDDiagnosticsModal';
+import { WorkshopInventoryModal } from '../components/mechanic/WorkshopInventoryModal';
 import { VehicleRCDetails } from '../utils/rcLookup';
 import { PartVerificationResult } from '../utils/authenticityScanner';
+import { OBDFaultCode } from '../utils/obdDiagnostics';
 
 export const MechanicDashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -57,6 +62,8 @@ export const MechanicDashboardPage: React.FC = () => {
   const [isWarrantyClaimOpen, setIsWarrantyClaimOpen] = useState(false);
   const [isBayTrackerOpen, setIsBayTrackerOpen] = useState(false);
   const [isKhataLedgerOpen, setIsKhataLedgerOpen] = useState(false);
+  const [isOBDModalOpen, setIsOBDModalOpen] = useState(false);
+  const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
 
   const handlePlateVehicleSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -75,6 +82,16 @@ export const MechanicDashboardPage: React.FC = () => {
       model: res.compatibleModel || 'Ace',
       part: res.partName,
       partNumber: res.partNumber,
+    });
+    navigate(`/find-part?${params.toString()}`);
+  };
+
+  const handleOBDPartSearch = (fault: OBDFaultCode) => {
+    const params = new URLSearchParams({
+      make: fault.compatibleMake,
+      model: fault.compatibleModel,
+      part: fault.recommendedPart,
+      partNumber: fault.partNumber,
     });
     navigate(`/find-part?${params.toString()}`);
   };
@@ -352,6 +369,24 @@ export const MechanicDashboardPage: React.FC = () => {
                 onClick={() => setIsKhataLedgerOpen(true)}
               >
                 Counter Khata
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/10 hover:text-white"
+                icon={<Cpu className="w-4 h-4 text-indigo-400" />}
+                onClick={() => setIsOBDModalOpen(true)}
+              >
+                OBD Decoder
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-teal-500/30 text-teal-300 hover:bg-teal-500/10 hover:text-white"
+                icon={<Package className="w-4 h-4 text-teal-400" />}
+                onClick={() => setIsInventoryModalOpen(true)}
+              >
+                Shelf Stock
               </Button>
               <Button
                 variant="outline"
@@ -851,6 +886,19 @@ export const MechanicDashboardPage: React.FC = () => {
       <GarageKhataLedgerModal
         isOpen={isKhataLedgerOpen}
         onClose={() => setIsKhataLedgerOpen(false)}
+      />
+
+      {/* OBD-II & BS6 Trouble Code Decoder Modal */}
+      <OBDDiagnosticsModal
+        isOpen={isOBDModalOpen}
+        onClose={() => setIsOBDModalOpen(false)}
+        onSearchPart={handleOBDPartSearch}
+      />
+
+      {/* Workshop Shelf Inventory & Reorder Monitor Modal */}
+      <WorkshopInventoryModal
+        isOpen={isInventoryModalOpen}
+        onClose={() => setIsInventoryModalOpen(false)}
       />
     </div>
   );
