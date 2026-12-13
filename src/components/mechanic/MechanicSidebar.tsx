@@ -24,7 +24,9 @@ import {
   Layers,
   BookOpen,
   Cpu,
-  Package
+  Package,
+  ClipboardCheck,
+  CalendarClock
 } from 'lucide-react';
 import { AIPartIdentifierModal } from './AIPartIdentifierModal';
 import { InstantPartRequestModal } from './InstantPartRequestModal';
@@ -38,6 +40,8 @@ import { WorkshopBayTrackerModal } from './WorkshopBayTrackerModal';
 import { GarageKhataLedgerModal } from './GarageKhataLedgerModal';
 import { OBDDiagnosticsModal } from './OBDDiagnosticsModal';
 import { WorkshopInventoryModal } from './WorkshopInventoryModal';
+import { VehicleInspectionModal } from './VehicleInspectionModal';
+import { FleetMaintenanceModal } from './FleetMaintenanceModal';
 import { VehicleRCDetails } from '../../utils/rcLookup';
 import { PartVerificationResult } from '../../utils/authenticityScanner';
 import { OBDFaultCode } from '../../utils/obdDiagnostics';
@@ -66,6 +70,8 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
   const [isKhataModalOpen, setIsKhataModalOpen] = useState(false);
   const [isOBDModalOpen, setIsOBDModalOpen] = useState(false);
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
+  const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
+  const [isFleetModalOpen, setIsFleetModalOpen] = useState(false);
 
   const handlePlateSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -91,11 +97,25 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
   };
 
   const handleOBDPartSearch = (fault: OBDFaultCode) => {
+    handlePartLookupRedirect(
+      fault.recommendedPart,
+      fault.partNumber,
+      fault.compatibleMake,
+      fault.compatibleModel
+    );
+  };
+
+  const handlePartLookupRedirect = (
+    partName: string,
+    partNumber: string,
+    make: string,
+    model: string
+  ) => {
     const params = new URLSearchParams({
-      make: fault.compatibleMake,
-      model: fault.compatibleModel,
-      part: fault.recommendedPart,
-      partNumber: fault.partNumber,
+      make,
+      model,
+      part: partName,
+      partNumber,
     });
     navigate(`/find-part?${params.toString()}`);
     onCloseMobile();
@@ -417,6 +437,38 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
                 Stock
               </span>
             </button>
+
+            <button
+              onClick={() => {
+                setIsInspectionModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-sky-300 hover:text-white bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <ClipboardCheck className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition-transform" />
+                <span>Vehicle Health Check</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 font-bold uppercase">
+                Sheet
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setIsFleetModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-violet-300 hover:text-white bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <CalendarClock className="w-3.5 h-3.5 text-violet-400 group-hover:scale-110 transition-transform" />
+                <span>Fleet PM Scheduler</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-violet-500/20 text-violet-300 font-bold uppercase">
+                Fleet
+              </span>
+            </button>
           </div>
         </div>
 
@@ -513,6 +565,20 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
       <WorkshopInventoryModal
         isOpen={isInventoryModalOpen}
         onClose={() => setIsInventoryModalOpen(false)}
+      />
+
+      {/* Multi-Point Vehicle Inspection Sheet Modal */}
+      <VehicleInspectionModal
+        isOpen={isInspectionModalOpen}
+        onClose={() => setIsInspectionModalOpen(false)}
+        onFindPart={handlePartLookupRedirect}
+      />
+
+      {/* Fleet Preventive Maintenance Scheduler Modal */}
+      <FleetMaintenanceModal
+        isOpen={isFleetModalOpen}
+        onClose={() => setIsFleetModalOpen(false)}
+        onSourcePart={handlePartLookupRedirect}
       />
     </>
   );

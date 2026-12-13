@@ -28,7 +28,9 @@ import {
   Layers,
   BookOpen,
   Cpu,
-  Package
+  Package,
+  ClipboardCheck,
+  CalendarClock
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { AIPartIdentifierModal } from '../components/mechanic/AIPartIdentifierModal';
@@ -43,6 +45,8 @@ import { WorkshopBayTrackerModal } from '../components/mechanic/WorkshopBayTrack
 import { GarageKhataLedgerModal } from '../components/mechanic/GarageKhataLedgerModal';
 import { OBDDiagnosticsModal } from '../components/mechanic/OBDDiagnosticsModal';
 import { WorkshopInventoryModal } from '../components/mechanic/WorkshopInventoryModal';
+import { VehicleInspectionModal } from '../components/mechanic/VehicleInspectionModal';
+import { FleetMaintenanceModal } from '../components/mechanic/FleetMaintenanceModal';
 import { VehicleRCDetails } from '../utils/rcLookup';
 import { PartVerificationResult } from '../utils/authenticityScanner';
 import { OBDFaultCode } from '../utils/obdDiagnostics';
@@ -64,6 +68,8 @@ export const MechanicDashboardPage: React.FC = () => {
   const [isKhataLedgerOpen, setIsKhataLedgerOpen] = useState(false);
   const [isOBDModalOpen, setIsOBDModalOpen] = useState(false);
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
+  const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
+  const [isFleetModalOpen, setIsFleetModalOpen] = useState(false);
 
   const handlePlateVehicleSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -87,11 +93,25 @@ export const MechanicDashboardPage: React.FC = () => {
   };
 
   const handleOBDPartSearch = (fault: OBDFaultCode) => {
+    handlePartLookupRedirect(
+      fault.recommendedPart,
+      fault.partNumber,
+      fault.compatibleMake,
+      fault.compatibleModel
+    );
+  };
+
+  const handlePartLookupRedirect = (
+    partName: string,
+    partNumber: string,
+    make: string,
+    model: string
+  ) => {
     const params = new URLSearchParams({
-      make: fault.compatibleMake,
-      model: fault.compatibleModel,
-      part: fault.recommendedPart,
-      partNumber: fault.partNumber,
+      make,
+      model,
+      part: partName,
+      partNumber,
     });
     navigate(`/find-part?${params.toString()}`);
   };
@@ -387,6 +407,24 @@ export const MechanicDashboardPage: React.FC = () => {
                 onClick={() => setIsInventoryModalOpen(true)}
               >
                 Shelf Stock
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-sky-500/30 text-sky-300 hover:bg-sky-500/10 hover:text-white"
+                icon={<ClipboardCheck className="w-4 h-4 text-sky-400" />}
+                onClick={() => setIsInspectionModalOpen(true)}
+              >
+                Health Check
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-violet-500/30 text-violet-300 hover:bg-violet-500/10 hover:text-white"
+                icon={<CalendarClock className="w-4 h-4 text-violet-400" />}
+                onClick={() => setIsFleetModalOpen(true)}
+              >
+                Fleet PM
               </Button>
               <Button
                 variant="outline"
@@ -899,6 +937,20 @@ export const MechanicDashboardPage: React.FC = () => {
       <WorkshopInventoryModal
         isOpen={isInventoryModalOpen}
         onClose={() => setIsInventoryModalOpen(false)}
+      />
+
+      {/* Multi-Point Vehicle Inspection Sheet Modal */}
+      <VehicleInspectionModal
+        isOpen={isInspectionModalOpen}
+        onClose={() => setIsInspectionModalOpen(false)}
+        onFindPart={handlePartLookupRedirect}
+      />
+
+      {/* Fleet Preventive Maintenance Scheduler Modal */}
+      <FleetMaintenanceModal
+        isOpen={isFleetModalOpen}
+        onClose={() => setIsFleetModalOpen(false)}
+        onSourcePart={handlePartLookupRedirect}
       />
     </div>
   );
