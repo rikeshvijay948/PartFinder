@@ -30,7 +30,9 @@ import {
   Cpu,
   Package,
   ClipboardCheck,
-  CalendarClock
+  CalendarClock,
+  Gauge,
+  Users
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { AIPartIdentifierModal } from '../components/mechanic/AIPartIdentifierModal';
@@ -47,6 +49,8 @@ import { OBDDiagnosticsModal } from '../components/mechanic/OBDDiagnosticsModal'
 import { WorkshopInventoryModal } from '../components/mechanic/WorkshopInventoryModal';
 import { VehicleInspectionModal } from '../components/mechanic/VehicleInspectionModal';
 import { FleetMaintenanceModal } from '../components/mechanic/FleetMaintenanceModal';
+import { TorqueFluidSpecsModal } from '../components/mechanic/TorqueFluidSpecsModal';
+import { MechanicShiftTrackerModal } from '../components/mechanic/MechanicShiftTrackerModal';
 import { VehicleRCDetails } from '../utils/rcLookup';
 import { PartVerificationResult } from '../utils/authenticityScanner';
 import { OBDFaultCode } from '../utils/obdDiagnostics';
@@ -70,6 +74,8 @@ export const MechanicDashboardPage: React.FC = () => {
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
   const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
   const [isFleetModalOpen, setIsFleetModalOpen] = useState(false);
+  const [isTorqueModalOpen, setIsTorqueModalOpen] = useState(false);
+  const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
 
   const handlePlateVehicleSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -425,6 +431,24 @@ export const MechanicDashboardPage: React.FC = () => {
                 onClick={() => setIsFleetModalOpen(true)}
               >
                 Fleet PM
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-orange-500/30 text-orange-300 hover:bg-orange-500/10 hover:text-white"
+                icon={<Gauge className="w-4 h-4 text-orange-400" />}
+                onClick={() => setIsTorqueModalOpen(true)}
+              >
+                Torque & Oils
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-xs sm:text-sm font-bold border-rose-500/30 text-rose-300 hover:bg-rose-500/10 hover:text-white"
+                icon={<Users className="w-4 h-4 text-rose-400" />}
+                onClick={() => setIsShiftModalOpen(true)}
+              >
+                Tech Shifts
               </Button>
               <Button
                 variant="outline"
@@ -951,6 +975,19 @@ export const MechanicDashboardPage: React.FC = () => {
         isOpen={isFleetModalOpen}
         onClose={() => setIsFleetModalOpen(false)}
         onSourcePart={handlePartLookupRedirect}
+      />
+
+      {/* Torque Spec & Fluid Capacity Reference Modal */}
+      <TorqueFluidSpecsModal
+        isOpen={isTorqueModalOpen}
+        onClose={() => setIsTorqueModalOpen(false)}
+        onSourceFluidPart={handlePartLookupRedirect}
+      />
+
+      {/* Technician Shift & Commission Tracker Modal */}
+      <MechanicShiftTrackerModal
+        isOpen={isShiftModalOpen}
+        onClose={() => setIsShiftModalOpen(false)}
       />
     </div>
   );

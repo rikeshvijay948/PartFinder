@@ -26,7 +26,9 @@ import {
   Cpu,
   Package,
   ClipboardCheck,
-  CalendarClock
+  CalendarClock,
+  Gauge,
+  Users
 } from 'lucide-react';
 import { AIPartIdentifierModal } from './AIPartIdentifierModal';
 import { InstantPartRequestModal } from './InstantPartRequestModal';
@@ -42,6 +44,8 @@ import { OBDDiagnosticsModal } from './OBDDiagnosticsModal';
 import { WorkshopInventoryModal } from './WorkshopInventoryModal';
 import { VehicleInspectionModal } from './VehicleInspectionModal';
 import { FleetMaintenanceModal } from './FleetMaintenanceModal';
+import { TorqueFluidSpecsModal } from './TorqueFluidSpecsModal';
+import { MechanicShiftTrackerModal } from './MechanicShiftTrackerModal';
 import { VehicleRCDetails } from '../../utils/rcLookup';
 import { PartVerificationResult } from '../../utils/authenticityScanner';
 import { OBDFaultCode } from '../../utils/obdDiagnostics';
@@ -72,6 +76,8 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
   const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
   const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false);
   const [isFleetModalOpen, setIsFleetModalOpen] = useState(false);
+  const [isTorqueModalOpen, setIsTorqueModalOpen] = useState(false);
+  const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
 
   const handlePlateSelect = (rc: VehicleRCDetails, selectedPart?: string) => {
     const params = new URLSearchParams({
@@ -469,6 +475,38 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
                 Fleet
               </span>
             </button>
+
+            <button
+              onClick={() => {
+                setIsTorqueModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-orange-300 hover:text-white bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <Gauge className="w-3.5 h-3.5 text-orange-400 group-hover:scale-110 transition-transform" />
+                <span>Torque & Fluid Specs</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-bold uppercase">
+                Nm
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setIsShiftModalOpen(true);
+                onCloseMobile();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-all group"
+            >
+              <div className="flex items-center gap-2.5">
+                <Users className="w-3.5 h-3.5 text-rose-400 group-hover:scale-110 transition-transform" />
+                <span>Tech Shift Tracker</span>
+              </div>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 font-bold uppercase">
+                Shift
+              </span>
+            </button>
           </div>
         </div>
 
@@ -579,6 +617,19 @@ export const MechanicSidebar: React.FC<MechanicSidebarProps> = ({
         isOpen={isFleetModalOpen}
         onClose={() => setIsFleetModalOpen(false)}
         onSourcePart={handlePartLookupRedirect}
+      />
+
+      {/* Torque Spec & Fluid Capacity Reference Modal */}
+      <TorqueFluidSpecsModal
+        isOpen={isTorqueModalOpen}
+        onClose={() => setIsTorqueModalOpen(false)}
+        onSourceFluidPart={handlePartLookupRedirect}
+      />
+
+      {/* Technician Shift & Commission Tracker Modal */}
+      <MechanicShiftTrackerModal
+        isOpen={isShiftModalOpen}
+        onClose={() => setIsShiftModalOpen(false)}
       />
     </>
   );
